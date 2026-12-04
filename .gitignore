@@ -1,0 +1,7 @@
+.fontconfig/
+.ncbi/
+__pycache__/
+.nextflow/
+.nextflow.log*
+.Rhistory
+*.tmp
