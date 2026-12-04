@@ -1,0 +1,75 @@
+name: arda-bio
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Core runtime & workflow orchestration
+  - python=3.11
+  - nextflow
+  - snakemake-minimal
+  - quarto
+  - pigz
+  - parallel
+
+  # Sequence retrieval & quality control
+  - sra-tools
+  - entrez-direct
+  - fastqc
+  - fastp
+  - multiqc
+  - cutadapt
+  - trimmomatic
+  - seqkit
+
+  # Alignment, mapping & quantification
+  - bwa
+  - bwa-mem2
+  - bowtie2
+  - hisat2
+  - star
+  - minimap2
+  - salmon
+  - kallisto
+  - spades
+
+  # SAM/BAM/VCF/BED manipulation, counting & peak calling
+  - samtools
+  - bcftools
+  - htslib
+  - bedtools
+  - subread
+  - macs3
+  - picard
+
+  # Sequence search, MSA & phylogenetics
+  - blast
+  - mafft
+  - muscle
+  - iqtree
+
+  # Python bioinformatics, single-cell & data science
+  - biopython
+  - pysam
+  - anndata
+  - scanpy
+  - polars
+  - pandas
+  - numpy
+  - scipy
+  - scikit-learn
+  - statsmodels
+  - matplotlib
+  - seaborn
+  - jupyterlab
+
+  # R & Bioconductor transcriptomics / biostatistics
+  - r-base
+  - r-tidyverse
+  - r-data.table
+  - r-survival
+  - r-pheatmap
+  - r-rmarkdown
+  - bioconductor-deseq2
+  - bioconductor-edger
+  - bioconductor-limma
+  - bioconductor-clusterprofiler

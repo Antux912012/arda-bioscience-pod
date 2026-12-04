@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Wrapper to launch or run reproducible bioinformatics commands inside arda-bioscience-pod.
+set -euo pipefail
+
+IMAGE="${ARDA_POD_IMAGE:-localhost/arda-bioscience-pod:latest}"
+RUNTIME="${ARDA_POD_RUNTIME:-podman}"
+WORKDIR="${PWD}"
+
+if ! command -v "$RUNTIME" >/dev/null 2>&1; then
+  if command -v docker >/dev/null 2>&1; then
+    RUNTIME="docker"
+  else
+    echo "Neither podman nor docker found in PATH." >&2
+    exit 1
+  fi
+fi
+
+usage() {
+  cat << 'EOF'
+Usage:
+  arda-pod shell                  Start an interactive bash shell in the current directory
+  arda-pod run <cmd...>           Run a command reproducibly in /workspace (current directory)
+  arda-pod verify                 Run arda-verify inside the container
+  arda-pod lock [out.yml]         Export the pinned conda environment lockfile
+  arda-pod jupyter [port]         Launch JupyterLab on localhost (default port 8888)
+EOF
+}
+
+cmd="${1:-shell}"
+shift || true
+
+common_args=(
+  --rm
+  -v "${WORKDIR}:/workspace:Z"
+  -w /workspace
+)
+
+if [ "$RUNTIME" = "podman" ]; then
+  common_args+=(--userns=keep-id)
+  if [ -n "${ARDA_POD_NET:-}" ]; then
+    common_args+=(--network="${ARDA_POD_NET}")
+  elif [ ! -e /dev/net/tun ]; then
+    common_args+=(--network=host)
+  fi
+fi
+
+case "$cmd" in
+  shell)
+    exec "$RUNTIME" run -it "${common_args[@]}" "$IMAGE" /bin/bash
+    ;;
+  run)
+    [ "$#" -gt 0 ] || { usage; exit 1; }
+    exec "$RUNTIME" run "${common_args[@]}" "$IMAGE" "$@"
+    ;;
+  verify)
+    exec "$RUNTIME" run "${common_args[@]}" "$IMAGE" arda-verify
+    ;;
+  lock)
+    out="${1:-arda-environment.lock.yml}"
+    "$RUNTIME" run "${common_args[@]}" "$IMAGE" cat /etc/arda-bioscience/environment.lock.yml > "$out"
+    echo "Wrote pinned environment lockfile to $out"
+    ;;
+  jupyter)
+    port="${1:-8888}"
+    exec "$RUNTIME" run -it "${common_args[@]}" -p "127.0.0.1:${port}:${port}" "$IMAGE" \
+      jupyter lab --ip=0.0.0.0 --port="$port" --no-browser
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    # Treat unknown first arg as a direct command to run inside the container
+    exec "$RUNTIME" run "${common_args[@]}" "$IMAGE" "$cmd" "$@"
+    ;;
+esac

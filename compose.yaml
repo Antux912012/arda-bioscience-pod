@@ -1,0 +1,12 @@
+services:
+  arda-bio:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/arda-bioscience-pod:latest
+    container_name: arda-bioscience-pod
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:Z
+    stdin_open: true
+    tty: true
